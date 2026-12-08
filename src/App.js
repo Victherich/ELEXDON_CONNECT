@@ -62,6 +62,9 @@ import PeyflexElectricityRecharge from './components/Peyflex/PeyflexElectricityR
 import PeyflexCableRecharge from './components/Peyflex/PeyflexCableRecharge';
 import PeyflexBettingRecharge from './components/Peyflex/PeyflexBettingRecharge';
 import PeyflexEducationPin from './components/Peyflex/PeyflexEducationPin';
+import PeyflexCryptoSend from './components/Peyflex/PeyflexCryptoSend';
+import PeyflexCryptoMarkets from './components/Peyflex/PeyflexCryptoMarkets';
+import ClubConnectJamb from './components/ClubConnect/ClubConnectJamb';
 
 function App() {
   return (
@@ -130,7 +133,9 @@ function App() {
             
               {/* <Route path='service/betting' element={<BettingPage/>}/> */}
                <Route path='service/betting' element={<PeyflexBettingRecharge/>}/>
-              
+               <Route path='service/crypto' element={<PeyflexCryptoSend/>}/>
+               <Route path='service/crypto-markets' element={<PeyflexCryptoMarkets/>}/>
+               <Route path ='service/jamb' element={<ClubConnectJamb/>}/>
               
               
 

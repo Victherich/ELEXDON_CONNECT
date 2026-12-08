@@ -195,7 +195,7 @@ const serviceActions = [
 },
 { 
   path: "/userdashboard/service/examinationpins", 
-  title: "EXAMINATION PINS", 
+  title: "EXAM PINS (WAEC, NECO, NABTEB)", 
   badge: "24/7 Auto", 
   badgeColor: "#ea580c", // Warning amber active notice
   icon: <FaFileCircleCheck size={14} />, // Feel free to swap out with an energy icon if preferred
@@ -265,6 +265,24 @@ const serviceActions = [
   // badge: "24/7 Auto", 
   badgeColor: "#16a34a", // Warning amber active notice
   icon: <FaMoneyBill size={14} />, // Feel free to swap out with an energy icon if preferred
+  color: "#059669" // Stable deep green shell
+},
+
+{ 
+  path: "/userdashboard/service/crypto-markets", 
+  title: "Crypto", 
+  // badge: "24/7 Auto", 
+  badgeColor: "#16a34a", // Warning amber active notice
+  icon: <FaMoneyBill size={14} />, // Feel free to swap out with an energy icon if preferred
+  color: "#059669" // Stable deep green shell
+},
+
+{ 
+  path: "/userdashboard/service/jamb", 
+  title: "JAMB", 
+  badge: "24/7 Auto", 
+  badgeColor: "#ea580c", // Warning amber active notice
+  icon: <FaFileCircleCheck size={14} />, // Feel free to swap out with an energy icon if preferred
   color: "#059669" // Stable deep green shell
 },
 

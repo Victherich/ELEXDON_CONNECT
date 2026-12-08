@@ -223,7 +223,7 @@ const DISCO_PLANS = [
   { code: 'yola-electric', name: 'Yola Electric (YEDC)' },
 ];
 
-const QUICK_AMOUNTS = [500, 1000, 2000, 5000, 10000, 20000];
+const QUICK_AMOUNTS = [600, 1000, 2000, 5000, 10000, 20000];
 
 const formatNaira = (value) =>
   `₦${Number(value || 0).toLocaleString('en-NG', {
