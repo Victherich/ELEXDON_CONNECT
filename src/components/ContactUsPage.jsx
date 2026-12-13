@@ -29,10 +29,10 @@ const ContactUsPage = () => {
               <FaMapMarkerAlt /> <span>Plot SP 795 First-Gate Mechanic Estate, Apo-Abuja, FCT, Nigeria.</span>
             </DetailItem>
             <DetailItem>
-              <FaEnvelope /> <span>privacy@elexdonpay.com</span>
+              <FaEnvelope /> <span>info@elexdontech.com</span>
             </DetailItem>
             <DetailItem>
-              <FaPhoneAlt /> <span>+234 7066911338</span>
+              <FaPhoneAlt /> <span>+234 706 691 1338</span>
             </DetailItem>
           </InfoCard>
 

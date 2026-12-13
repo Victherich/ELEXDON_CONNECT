@@ -3,11 +3,13 @@ import styled from "styled-components";
 import Swal from "sweetalert2";
 import { FaUser, FaEnvelope, FaPhone, FaWallet, FaUserShield, FaPenToSquare, FaCheck, FaXmark } from "react-icons/fa6";
 import { Context } from "./Context";
+import { useNavigate } from "react-router-dom"; // Import useNavigate for navigation
 
 const UserProfilePage = () => {
   const { user, setUser , api_url, fetchUserProfileById } = useContext(Context); // Assumes setUser updates global user state
   const [loading, setLoading] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+  const navigate = useNavigate(); // Assuming you have react-router-dom's useNavigate for navigation
   
   // Local edit states initialized with user data context
   const [formData, setFormData] = useState({
@@ -73,6 +75,7 @@ const UserProfilePage = () => {
   };
 
   return (
+    <>
     <Container>
       <ProfileCard>
         {/* Profile Card Header Segment */}
@@ -169,9 +172,16 @@ const UserProfilePage = () => {
           )}
         </form>
       </ProfileCard>
+
+        <div>
+        <SaveButton style={{background:"red"}} onClick={()=>navigate('/delete-account')}>Delete Account</SaveButton>
+      </div>
     </Container>
+  
+      </>
   );
-};
+}
+   
 
 export default UserProfilePage;
 
@@ -182,8 +192,10 @@ const Container = styled.div`
   padding: 10px;
   display: flex;
   justify-content: center;
-  align-items: flex-start;
+  align-items: center;
   box-sizing: border-box;
+  flex-direction: column;
+  gap: 20px;
 `;
 
 const ProfileCard = styled.div`
@@ -374,3 +386,4 @@ const SaveButton = styled.button`
     cursor: not-allowed;
   }
 `;
+

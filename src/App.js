@@ -62,9 +62,11 @@ import PeyflexElectricityRecharge from './components/Peyflex/PeyflexElectricityR
 import PeyflexCableRecharge from './components/Peyflex/PeyflexCableRecharge';
 import PeyflexBettingRecharge from './components/Peyflex/PeyflexBettingRecharge';
 import PeyflexEducationPin from './components/Peyflex/PeyflexEducationPin';
-import PeyflexCryptoSend from './components/Peyflex/PeyflexCryptoSend';
+import PeyflexCryptoQuote from './components/Peyflex/PeyflexCryptoQuote';
 import PeyflexCryptoMarkets from './components/Peyflex/PeyflexCryptoMarkets';
 import ClubConnectJamb from './components/ClubConnect/ClubConnectJamb';
+import PeyflexCryptoReceive from './components/Peyflex/PeyflexCryptoReceive';
+import DeleteAccount from './components/DeleteAccount';
 
 function App() {
   return (
@@ -81,6 +83,7 @@ function App() {
     <Route path='/privacypolicy' element={<PrivacyPolicyPage/>}/>
     <Route path='/termsofuse' element={<TermsOfUsePage/>}/>
     <Route path='/contact' element={<ContactUsPage/>}/>
+    <Route path='/delete-account' element={<DeleteAccount/>}/>
    
 
 
@@ -133,7 +136,10 @@ function App() {
             
               {/* <Route path='service/betting' element={<BettingPage/>}/> */}
                <Route path='service/betting' element={<PeyflexBettingRecharge/>}/>
-               <Route path='service/crypto' element={<PeyflexCryptoSend/>}/>
+               <Route path='service/crypto-buy' element={<PeyflexCryptoQuote/>}/>
+               <Route path='service/crypto-sell' element={<PeyflexCryptoQuote/>}/>
+               <Route path='service/crypto-send' element={<PeyflexCryptoQuote/>}/>
+               <Route path='service/crypto-receive' element={<PeyflexCryptoReceive/>}/>
                <Route path='service/crypto-markets' element={<PeyflexCryptoMarkets/>}/>
                <Route path ='service/jamb' element={<ClubConnectJamb/>}/>
               

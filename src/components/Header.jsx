@@ -6,6 +6,7 @@ import { Context } from "./Context";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { FaAddressBook } from "react-icons/fa6";
+import { createPortal } from 'react-dom';
 
 const Header = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -20,7 +21,7 @@ const Header = () => {
         {/* BRAND IDENTITY / LOGO */}
         <BrandLogo href="/">
           {/* <FaGlobeAfrica size={20} /> */}
-          <img src={logo} alt="logo" style={{width:"30px"}}/>
+          <img src={logo} alt="logo" style={{width:"40px", borderRadius:"50%"}}/>
           ELEXDON PAY<span>CONNECT</span>
         </BrandLogo>
 

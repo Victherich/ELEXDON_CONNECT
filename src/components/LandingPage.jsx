@@ -46,9 +46,13 @@ import cs17 from '../Images/cs17.png'; import cs18 from '../Images/cs18.png';
 import cs19 from '../Images/cs19.png'; import cs20 from '../Images/cs20.png';
 import cs21 from '../Images/cs21.png'; import cs22 from '../Images/cs22.png';
 import cs23 from '../Images/cs23.png'; import cs24 from '../Images/cs24.png';
+import c15 from '../Images/c15.png'
 import BrandPartnership from "./BrandPartnership";
 import featureimage2 from '../Images/featureimage2.jpeg'
 import how2 from '../Images/how2.jpeg'
+import DownloadAppBanner from "./DownloadAppBanner";
+import CryptoServicesSection from "./CryptoServicesSection";
+import SupportSection from "./SupportSection";
 
 
 const LandingPage = () => {
@@ -72,7 +76,9 @@ const services = [
   { img: cs11, title: "Electricity Bill", desc: "Pay prepaid/postpaid utility bills." },
   { img: cs12, title: "Cable TV Sub", desc: "Instant DSTV, GOtv, & Startimes sub." },
   { img: cs13, title: "JAMB Services", desc: "Profile creation & result checking." },
-  { img: cs14, title: "WAEC Services", desc: "Result checker pins and verification." }
+  { img: cs14, title: "WAEC Services", desc: "Result checker pins and verification." },
+  { img: c15, title: "CRYPTO", desc: "Buy, sell, and trade cryptocurrencies (USDT, BTC, ETH, LTC, BNB etc...)." }
+
 ];
 
   const testimonials = [
@@ -142,6 +148,8 @@ const services = [
           </Zoom>
         </HeroGallery>
       </HeroSection>
+
+      <DownloadAppBanner/>
 
       {/* 2. THE MOTIVATION SECTION */}
       <MotivationSection id="motivation">
@@ -223,6 +231,8 @@ const services = [
   ))}
 </ServicesGrid>
       </Section>
+
+      <CryptoServicesSection/>
 
 <img src={how2} alt='how2'
 style={{width:"100%"}}
@@ -306,6 +316,7 @@ style={{width:"100%"}}
           </Fade>
         </CTAContent>
       </CTA>
+      <SupportSection/>
     </Wrapper>
   );
 };
