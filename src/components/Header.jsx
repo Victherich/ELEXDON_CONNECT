@@ -30,6 +30,7 @@ const Header = () => {
         <MenuLink href="#home" onClick={()=>navigate('/')}>Home</MenuLink>
         <MenuLink onClick={()=>navigate('/about')}>About Us</MenuLink>
           <MenuLink href="#services" onClick={()=>navigate('/')}>Services</MenuLink>
+          <MenuLink href="#crypto" onClick={()=>navigate('/')}>Buy/Sell Crypto</MenuLink>
         <MenuLink onClick={()=>navigate('/contact')}>Contact</MenuLink>
           {/* {location.pathname==='/'&& <MenuLink href="#why-us">Infrastructure</MenuLink>} */}
           {/* {location.pathname==='/'&& <MenuLink href="#faqs">Support</MenuLink>} */}
@@ -68,9 +69,9 @@ const Header = () => {
         <MobileMenuLink href="#services" onClick={() => {setIsOpen(false);navigate('/')}}>
           Services
         </MobileMenuLink>
-        {/* <MobileMenuLink href="#motivation" onClick={() => setIsOpen(false)}>
-          Our Mission
-        </MobileMenuLink> */}
+        <MobileMenuLink href="#crypto" onClick={() => setIsOpen(false)}>
+          Buy/Sell Crypto
+        </MobileMenuLink>
         {/* <MobileMenuLink href="#why-us" onClick={() => setIsOpen(false)}>
           Infrastructure
         </MobileMenuLink> */}

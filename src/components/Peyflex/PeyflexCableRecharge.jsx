@@ -1,9 +1,14 @@
+
+
+
+
+
 // import React, { useCallback, useContext, useEffect, useState } from 'react';
 // import styled from 'styled-components';
 // import Swal from 'sweetalert2';
 // import { Context } from '../Context';
 
-// // --- STYLED COMPONENTS (MAX 5PX MARGIN, PADDING & GAPS) ---
+// // --- STYLED COMPONENTS (MAX 10PX MARGIN, PADDING & GAPS) ---
 
 // const PageWrapper = styled.div`
 //   max-width: 900px;
@@ -161,6 +166,25 @@
 //   color: #64748b;
 // `;
 
+// const BreakdownBox = styled.div`
+//   padding: 10px;
+//   border-radius: 4px;
+//   border: 1px solid #e2e8f0;
+//   background: #f8fafc;
+//   font-size: 12px;
+//   color: #334155;
+//   margin-bottom: 10px;
+// `;
+
+// const BreakdownLine = styled.div`
+//   display: flex;
+//   justify-content: space-between;
+//   gap: 10px;
+//   padding: 2px 0;
+//   font-weight: ${({ $bold }) => ($bold ? '700' : '500')};
+//   color: ${({ $bold }) => ($bold ? '#0f172a' : '#334155')};
+// `;
+
 // const SubmitButton = styled.button`
 //   width: 100%;
 //   padding: 10px;
@@ -201,6 +225,8 @@
 
 // // --- HELPERS & CONSTANTS ---
 
+// const CABLE_SERVICE_FEE_NAIRA = 100;
+
 // const PROVIDERS = [
 //   { id: 'dstv', name: 'DSTV', accent: '#0284c7' },
 //   { id: 'gotv', name: 'GOTV', accent: '#16a34a' },
@@ -216,7 +242,7 @@
 // // --- MAIN COMPONENT ---
 
 // export default function PeyflexCableRecharge() {
-//   const { api_url, user } = useContext(Context);
+//   const { api_url, user, prices } = useContext(Context);
 //   const userId = user?.id;
 //   const apiBaseUrl = `${api_url}/peyflex`;
 
@@ -235,6 +261,15 @@
 //   const [loadingWallet, setLoadingWallet] = useState(false);
 //   const [submitting, setSubmitting] = useState(false);
 //   const [lastReceipt, setLastReceipt] = useState(null);
+
+//   const [plansError, setPlansError] = useState('');
+
+//   // Uses context price id "45" if present, otherwise defaults to ₦100 for every plan
+//   const dynamicCableFee = prices?.find((p) => String(p.id) === '46')?.price;
+//   const serviceFee =
+//     dynamicCableFee !== undefined && dynamicCableFee !== null && !Number.isNaN(Number(dynamicCableFee))
+//       ? Number(dynamicCableFee)
+//       : CABLE_SERVICE_FEE_NAIRA;
 
 //   const loadWalletBalance = useCallback(async () => {
 //     if (!userId) return;
@@ -255,30 +290,61 @@
 //     }
 //   }, [apiBaseUrl, userId]);
 
-//   const loadCablePlans = useCallback(
-//     async (providerId) => {
-//       if (!providerId) return;
-//       setLoadingPlans(true);
-//       setPlans([]);
-//       setSelectedPlanCode('');
-//       try {
-//         const res = await fetch(
-//           `${apiBaseUrl}/get_cable_plans.php?identifier=${encodeURIComponent(providerId)}`,
-//           { cache: 'no-store' }
-//         );
-//         const data = await res.json();
-//         if (data.success && Array.isArray(data.plans) && data.plans.length > 0) {
-//           setPlans(data.plans);
-//           setSelectedPlanCode(data.plans[0].code);
-//         }
-//       } catch (err) {
-//         console.error('Failed to load cable plans:', err);
-//       } finally {
-//         setLoadingPlans(false);
+//   // const loadCablePlans = useCallback(
+//   //   async (providerId) => {
+//   //     if (!providerId) return;
+//   //     setLoadingPlans(true);
+//   //     setPlans([]);
+//   //     setSelectedPlanCode('');
+//   //     try {
+//   //       const res = await fetch(
+//   //         `${apiBaseUrl}/get_cable_plans.php?identifier=${encodeURIComponent(providerId)}`,
+//   //         { cache: 'no-store' }
+//   //       );
+//   //       const data = await res.json();
+//   //       if (data.success && Array.isArray(data.plans) && data.plans.length > 0) {
+//   //         setPlans(data.plans);
+//   //         setSelectedPlanCode(data.plans[0].code);
+//   //       }
+//   //     } catch (err) {
+//   //       console.error('Failed to load cable plans:', err);
+//   //     } finally {
+//   //       setLoadingPlans(false);
+//   //     }
+//   //   },
+//   //   [apiBaseUrl]
+//   // );
+
+
+// const loadCablePlans = useCallback(
+//   async (providerId) => {
+//     if (!providerId) return;
+//     setLoadingPlans(true);
+//     setPlansError('');
+//     setPlans([]);
+//     setSelectedPlanCode('');
+//     try {
+//       const res = await fetch(
+//         `${apiBaseUrl}/get_cable_plans.php?identifier=${encodeURIComponent(providerId)}`,
+//         { cache: 'no-store' }
+//       );
+//       const data = await res.json();
+// console.log('Cable plans response:', data);
+//       if (!res.ok || !data.success || !Array.isArray(data.plans) || data.plans.length === 0) {
+//         throw new Error(data.error || `Failed to load live ${providerId.toUpperCase()} plans.`);
 //       }
-//     },
-//     [apiBaseUrl]
-//   );
+
+//       setPlans(data.plans);
+//       setSelectedPlanCode(data.plans[0].code);
+//     } catch (err) {
+//       setPlansError(err.message || 'Unable to load live cable plans right now.');
+//     } finally {
+//       setLoadingPlans(false);
+//     }
+//   },
+//   [apiBaseUrl]
+// );
+
 
 //   useEffect(() => {
 //     loadWalletBalance();
@@ -290,6 +356,8 @@
 
 //   const activePlan = plans.find((p) => p.code === selectedPlanCode) || null;
 //   const planAmount = activePlan ? Number(activePlan.amount || 0) : 0;
+//   const activeFee = activePlan && planAmount > 0 ? serviceFee : 0;
+//   const totalDebit = activePlan && planAmount > 0 ? planAmount + activeFee : 0;
 //   const cleanIuc = iuc.replace(/\s+/g, '');
 //   const cleanPhone = phone.replace(/\D/g, '');
 
@@ -374,8 +442,8 @@
 //     if (planAmount <= 0) {
 //       return 'Invalid subscription amount.';
 //     }
-//     if (planAmount > balance) {
-//       return 'Insufficient wallet balance for this cable subscription.';
+//     if (totalDebit > balance) {
+//       return `Insufficient wallet balance. You need ${formatNaira(totalDebit)} (${formatNaira(planAmount)} plan + ${formatNaira(activeFee)} fee).`;
 //     }
 //     return null;
 //   };
@@ -408,6 +476,8 @@
 //           iuc: cleanIuc,
 //           phone: cleanPhone,
 //           amount: planAmount,
+//           service_fee: activeFee,
+//           total_amount: totalDebit,
 //           customer_name: customerName,
 //         }),
 //       });
@@ -421,7 +491,7 @@
 //       const updatedBalance =
 //         typeof result.new_balance === 'number'
 //           ? result.new_balance
-//           : Math.max(0, balance - planAmount);
+//           : Math.max(0, balance - totalDebit);
 
 //       setBalance(updatedBalance);
 
@@ -431,7 +501,9 @@
 //         service: `${identifier.toUpperCase()} Cable (${activePlan.label})`,
 //         recipient: cleanIuc,
 //         customer_name: customerName,
-//         amount: planAmount,
+//         bouquet_amount: planAmount,
+//         service_fee: activeFee,
+//         amount: totalDebit,
 //         initial_balance: balance,
 //         final_balance: updatedBalance,
 //         status: 'success',
@@ -443,7 +515,7 @@
 //       Swal.fire({
 //         icon: 'success',
 //         title: 'Subscription Active',
-//         text: `${activePlan.label} applied to IUC ${cleanIuc}`,
+//         text: `${activePlan.label} applied to IUC ${cleanIuc} (Total charged: ${formatNaira(totalDebit)})`,
 //         timer: 2500,
 //         showConfirmButton: false,
 //       });
@@ -517,7 +589,7 @@
 
 //             <FieldGroup>
 //               <Label htmlFor="cable-plan-select">Select Bouquet / Plan</Label>
-//               {loadingPlans ? (
+//               {/* {loadingPlans ? (
 //                 <HelperText>Loading bouquets...</HelperText>
 //               ) : (
 //                 <Select
@@ -531,7 +603,41 @@
 //                     </option>
 //                   ))}
 //                 </Select>
-//               )}
+//               )} */}
+
+//               {loadingPlans ? (
+//   <HelperText>Loading live bouquets...</HelperText>
+// ) : plansError ? (
+//   <HelperText style={{ color: '#b91c1c', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+//     <span>{plansError}</span>
+//     <button
+//       type="button"
+//       onClick={() => loadCablePlans(identifier)}
+//       style={{
+//         padding: '4px 8px',
+//         fontSize: '11px',
+//         cursor: 'pointer',
+//         border: '1px solid #cbd5e1',
+//         borderRadius: '4px',
+//         background: '#ffffff',
+//       }}
+//     >
+//       Retry
+//     </button>
+//   </HelperText>
+// ) : (
+//   <Select
+//     id="cable-plan-select"
+//     value={selectedPlanCode}
+//     onChange={(e) => setSelectedPlanCode(e.target.value)}
+//   >
+//     {plans.map((plan, idx) => (
+//       <option key={`${plan.code}-${idx}`} value={plan.code}>
+//         {plan.label} — {formatNaira(plan.amount)}
+//       </option>
+//     ))}
+//   </Select>
+// )}
 //             </FieldGroup>
 
 //             <FieldGroup>
@@ -548,10 +654,27 @@
 //               />
 //             </FieldGroup>
 
+//             {activePlan && planAmount > 0 && (
+//               <BreakdownBox>
+//                 <BreakdownLine>
+//                   <span>Bouquet Price</span>
+//                   <span>{formatNaira(planAmount)}</span>
+//                 </BreakdownLine>
+//                 <BreakdownLine>
+//                   <span>Service Fee</span>
+//                   <span>{formatNaira(activeFee)}</span>
+//                 </BreakdownLine>
+//                 <BreakdownLine $bold>
+//                   <span>Total Wallet Charge</span>
+//                   <span>{formatNaira(totalDebit)}</span>
+//                 </BreakdownLine>
+//               </BreakdownBox>
+//             )}
+
 //             <SubmitButton type="submit" disabled={submitting || !activePlan || !customerName}>
 //               {submitting
 //                 ? 'Processing Subscription...'
-//                 : `Subscribe Cable${activePlan ? ` (${formatNaira(planAmount)})` : ''}`}
+//                 : `Subscribe Cable${activePlan ? ` (${formatNaira(totalDebit)})` : ''}`}
 //             </SubmitButton>
 //           </form>
 
@@ -571,8 +694,20 @@
 //                 <strong>IUC</strong>
 //                 <span>{lastReceipt.recipient}</span>
 //               </ReceiptLine>
+//               {lastReceipt.bouquet_amount !== undefined && (
+//                 <ReceiptLine>
+//                   <strong>Bouquet Amount</strong>
+//                   <span>{formatNaira(lastReceipt.bouquet_amount)}</span>
+//                 </ReceiptLine>
+//               )}
+//               {lastReceipt.service_fee !== undefined && (
+//                 <ReceiptLine>
+//                   <strong>Service Fee</strong>
+//                   <span>{formatNaira(lastReceipt.service_fee)}</span>
+//                 </ReceiptLine>
+//               )}
 //               <ReceiptLine>
-//                 <strong>Amount</strong>
+//                 <strong>Total Charged</strong>
 //                 <span>{formatNaira(lastReceipt.amount)}</span>
 //               </ReceiptLine>
 //               <ReceiptLine>
@@ -590,8 +725,6 @@
 //     </PageWrapper>
 //   );
 // }
-
-
 
 
 
@@ -674,15 +807,15 @@ const ProviderGrid = styled.div`
 const ProviderButton = styled.button`
   padding: 10px;
   border-radius: 4px;
-  border: 1px solid ${({ $active, $accent }) => ($active ? $accent : '#cbd5e1')};
-  background: ${({ $active, $accent }) => ($active ? $accent : '#ffffff')};
+  border: 1px solid ${({ $active }) => ($active ? '#0284c7' : '#cbd5e1')};
+  background: ${({ $active }) => ($active ? '#0284c7' : '#ffffff')};
   color: ${({ $active }) => ($active ? '#ffffff' : '#0f172a')};
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
 
   &:hover {
-    border-color: ${({ $accent }) => $accent};
+    border-color: #0284c7;
   }
 `;
 
@@ -761,6 +894,25 @@ const HelperText = styled.span`
   color: #64748b;
 `;
 
+const ErrorRow = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  color: #b91c1c;
+`;
+
+const RetryButton = styled.button`
+  padding: 4px 8px;
+  font-size: 11px;
+  cursor: pointer;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #0f172a;
+`;
+
 const BreakdownBox = styled.div`
   padding: 10px;
   border-radius: 4px;
@@ -822,12 +974,6 @@ const ReceiptLine = styled.div`
 
 const CABLE_SERVICE_FEE_NAIRA = 100;
 
-const PROVIDERS = [
-  { id: 'dstv', name: 'DSTV', accent: '#0284c7' },
-  { id: 'gotv', name: 'GOTV', accent: '#16a34a' },
-  { id: 'startimes', name: 'STARTIMES', accent: '#ea580c' },
-];
-
 const formatNaira = (value) =>
   `₦${Number(value || 0).toLocaleString('en-NG', {
     minimumFractionDigits: 2,
@@ -841,10 +987,15 @@ export default function PeyflexCableRecharge() {
   const userId = user?.id;
   const apiBaseUrl = `${api_url}/peyflex`;
 
-  const [identifier, setIdentifier] = useState('startimes');
+  const [providers, setProviders] = useState([]);
+  const [loadingProviders, setLoadingProviders] = useState(false);
+  const [providersError, setProvidersError] = useState('');
+
+  const [identifier, setIdentifier] = useState('');
   const [plans, setPlans] = useState([]);
   const [selectedPlanCode, setSelectedPlanCode] = useState('');
   const [loadingPlans, setLoadingPlans] = useState(false);
+  const [plansError, setPlansError] = useState('');
 
   const [iuc, setIuc] = useState('');
   const [customerName, setCustomerName] = useState('');
@@ -857,7 +1008,6 @@ export default function PeyflexCableRecharge() {
   const [submitting, setSubmitting] = useState(false);
   const [lastReceipt, setLastReceipt] = useState(null);
 
-  // Uses context price id "45" if present, otherwise defaults to ₦100 for every plan
   const dynamicCableFee = prices?.find((p) => String(p.id) === '46')?.price;
   const serviceFee =
     dynamicCableFee !== undefined && dynamicCableFee !== null && !Number.isNaN(Number(dynamicCableFee))
@@ -883,10 +1033,35 @@ export default function PeyflexCableRecharge() {
     }
   }, [apiBaseUrl, userId]);
 
+  const loadCableProviders = useCallback(async () => {
+    setLoadingProviders(true);
+    setProvidersError('');
+    setProviders([]);
+    setIdentifier('');
+    try {
+      const res = await fetch(`${apiBaseUrl}/get_cable_providers.php`, {
+        cache: 'no-store',
+      });
+      const data = await res.json();
+
+      if (!res.ok || !data.success || !Array.isArray(data.providers) || data.providers.length === 0) {
+        throw new Error(data.error || 'Failed to load live cable providers.');
+      }
+
+      setProviders(data.providers);
+      setIdentifier(data.providers[0].identifier);
+    } catch (err) {
+      setProvidersError(err.message || 'Unable to load cable providers right now.');
+    } finally {
+      setLoadingProviders(false);
+    }
+  }, [apiBaseUrl]);
+
   const loadCablePlans = useCallback(
     async (providerId) => {
       if (!providerId) return;
       setLoadingPlans(true);
+      setPlansError('');
       setPlans([]);
       setSelectedPlanCode('');
       try {
@@ -895,12 +1070,15 @@ export default function PeyflexCableRecharge() {
           { cache: 'no-store' }
         );
         const data = await res.json();
-        if (data.success && Array.isArray(data.plans) && data.plans.length > 0) {
-          setPlans(data.plans);
-          setSelectedPlanCode(data.plans[0].code);
+
+        if (!res.ok || !data.success || !Array.isArray(data.plans) || data.plans.length === 0) {
+          throw new Error(data.error || `Failed to load live ${providerId.toUpperCase()} plans.`);
         }
+
+        setPlans(data.plans);
+        setSelectedPlanCode(data.plans[0].code);
       } catch (err) {
-        console.error('Failed to load cable plans:', err);
+        setPlansError(err.message || 'Unable to load live cable plans right now.');
       } finally {
         setLoadingPlans(false);
       }
@@ -913,7 +1091,13 @@ export default function PeyflexCableRecharge() {
   }, [loadWalletBalance]);
 
   useEffect(() => {
-    loadCablePlans(identifier);
+    loadCableProviders();
+  }, [loadCableProviders]);
+
+  useEffect(() => {
+    if (identifier) {
+      loadCablePlans(identifier);
+    }
   }, [identifier, loadCablePlans]);
 
   const activePlan = plans.find((p) => p.code === selectedPlanCode) || null;
@@ -958,6 +1142,8 @@ export default function PeyflexCableRecharge() {
         cache: 'no-store',
       });
       const data = await res.json();
+
+      console.log('IUC verification response:', data);
 
       if (!res.ok || !data.success) {
         throw new Error(data.error || 'IUC verification failed.');
@@ -1106,19 +1292,29 @@ export default function PeyflexCableRecharge() {
           <form onSubmit={handleCablePurchase}>
             <FieldGroup>
               <Label>Cable Provider</Label>
-              <ProviderGrid>
-                {PROVIDERS.map((prov) => (
-                  <ProviderButton
-                    key={prov.id}
-                    type="button"
-                    $active={identifier === prov.id}
-                    $accent={prov.accent}
-                    onClick={() => handleProviderChange(prov.id)}
-                  >
-                    {prov.name}
-                  </ProviderButton>
-                ))}
-              </ProviderGrid>
+              {loadingProviders ? (
+                <HelperText>Loading providers...</HelperText>
+              ) : providersError ? (
+                <ErrorRow>
+                  <span>{providersError}</span>
+                  <RetryButton type="button" onClick={loadCableProviders}>
+                    Retry
+                  </RetryButton>
+                </ErrorRow>
+              ) : (
+                <ProviderGrid>
+                  {providers.map((prov) => (
+                    <ProviderButton
+                      key={prov.identifier}
+                      type="button"
+                      $active={identifier === prov.identifier}
+                      onClick={() => handleProviderChange(prov.identifier)}
+                    >
+                      {prov.name}
+                    </ProviderButton>
+                  ))}
+                </ProviderGrid>
+              )}
             </FieldGroup>
 
             <FieldGroup>
@@ -1135,7 +1331,7 @@ export default function PeyflexCableRecharge() {
                 />
                 <VerifyButton
                   type="button"
-                  disabled={verifying}
+                  disabled={verifying || !identifier}
                   onClick={handleVerifyIuc}
                 >
                   {verifying ? 'Verifying...' : 'Verify IUC'}
@@ -1152,12 +1348,20 @@ export default function PeyflexCableRecharge() {
             <FieldGroup>
               <Label htmlFor="cable-plan-select">Select Bouquet / Plan</Label>
               {loadingPlans ? (
-                <HelperText>Loading bouquets...</HelperText>
+                <HelperText>Loading live bouquets...</HelperText>
+              ) : plansError ? (
+                <ErrorRow>
+                  <span>{plansError}</span>
+                  <RetryButton type="button" onClick={() => loadCablePlans(identifier)}>
+                    Retry
+                  </RetryButton>
+                </ErrorRow>
               ) : (
                 <Select
                   id="cable-plan-select"
                   value={selectedPlanCode}
                   onChange={(e) => setSelectedPlanCode(e.target.value)}
+                  disabled={plans.length === 0}
                 >
                   {plans.map((plan, idx) => (
                     <option key={`${plan.code}-${idx}`} value={plan.code}>
