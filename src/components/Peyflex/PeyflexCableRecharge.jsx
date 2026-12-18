@@ -1057,6 +1057,35 @@ export default function PeyflexCableRecharge() {
     }
   }, [apiBaseUrl]);
 
+  // const loadCablePlans = useCallback(
+  //   async (providerId) => {
+  //     if (!providerId) return;
+  //     setLoadingPlans(true);
+  //     setPlansError('');
+  //     setPlans([]);
+  //     setSelectedPlanCode('');
+  //     try {
+  //       const res = await fetch(
+  //         `${apiBaseUrl}/get_cable_plans.php?identifier=${encodeURIComponent(providerId)}`,
+  //         { cache: 'no-store' }
+  //       );
+  //       const data = await res.json();
+
+  //       if (!res.ok || !data.success || !Array.isArray(data.plans) || data.plans.length === 0) {
+  //         throw new Error(data.error || `Failed to load live ${providerId.toUpperCase()} plans.`);
+  //       }
+
+  //       setPlans(data.plans);
+  //       setSelectedPlanCode(data.plans[0].code);
+  //     } catch (err) {
+  //       setPlansError(err.message || 'Unable to load live cable plans right now.');
+  //     } finally {
+  //       setLoadingPlans(false);
+  //     }
+  //   },
+  //   [apiBaseUrl]
+  // );
+
   const loadCablePlans = useCallback(
     async (providerId) => {
       if (!providerId) return;
@@ -1087,6 +1116,44 @@ export default function PeyflexCableRecharge() {
   );
 
   useEffect(() => {
+    if (!identifier) return;
+    let isCurrent = true;
+
+    const run = async () => {
+      setLoadingPlans(true);
+      setPlansError('');
+      setPlans([]);
+      setSelectedPlanCode('');
+      try {
+        const res = await fetch(
+          `${apiBaseUrl}/get_cable_plans.php?identifier=${encodeURIComponent(identifier)}`,
+          { cache: 'no-store' }
+        );
+        const data = await res.json();
+
+        if (!isCurrent) return;
+
+        if (!res.ok || !data.success || !Array.isArray(data.plans) || data.plans.length === 0) {
+          throw new Error(data.error || `Failed to load live ${identifier.toUpperCase()} plans.`);
+        }
+
+        setPlans(data.plans);
+        setSelectedPlanCode(data.plans[0].code);
+      } catch (err) {
+        if (!isCurrent) return;
+        setPlansError(err.message || 'Unable to load live cable plans right now.');
+      } finally {
+        if (isCurrent) setLoadingPlans(false);
+      }
+    };
+
+    run();
+    return () => {
+      isCurrent = false;
+    };
+  }, [identifier, apiBaseUrl]);
+
+  useEffect(() => {
     loadWalletBalance();
   }, [loadWalletBalance]);
 
@@ -1107,11 +1174,24 @@ export default function PeyflexCableRecharge() {
   const cleanIuc = iuc.replace(/\s+/g, '');
   const cleanPhone = phone.replace(/\D/g, '');
 
-  const handleProviderChange = (nextProvider) => {
-    setIdentifier(nextProvider);
+  // const handleProviderChange = (nextProvider) => {
+  //   setIdentifier(nextProvider);
+  //   setCustomerName('');
+  //   setCurrentBouquet('');
+  // };
+
+
+const handleProviderChange = (nextProvider) => {
+    if (nextProvider === identifier) return;
+    setPlans([]);
+    setSelectedPlanCode('');
+    setPlansError('');
+    setLoadingPlans(true);
     setCustomerName('');
     setCurrentBouquet('');
+    setIdentifier(nextProvider);
   };
+
 
   const handleIucChange = (val) => {
     setIuc(val);

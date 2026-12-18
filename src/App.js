@@ -67,6 +67,8 @@ import PeyflexCryptoMarkets from './components/Peyflex/PeyflexCryptoMarkets';
 import ClubConnectJamb from './components/ClubConnect/ClubConnectJamb';
 import PeyflexCryptoReceive from './components/Peyflex/PeyflexCryptoReceive';
 import DeleteAccount from './components/DeleteAccount';
+import ForgotPassword from './components/ForgotPassword';
+import ResetPassword from './components/ResetPassword';
 
 function App() {
   return (
@@ -84,6 +86,8 @@ function App() {
     <Route path='/termsofuse' element={<TermsOfUsePage/>}/>
     <Route path='/contact' element={<ContactUsPage/>}/>
     <Route path='/delete-account' element={<DeleteAccount/>}/>
+    <Route path='/forgot-password' element={<ForgotPassword/>}/>
+    <Route path='/reset-password' element={<ResetPassword/>}/>
    
 
 

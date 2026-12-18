@@ -162,7 +162,8 @@ const DesktopNavLinks = styled.nav`
 `;
 
 const MenuLink = styled.a`
-  color: #475569;
+  // color: #475569;
+  color:#2563eb;
   font-size: 16px;
   font-weight: 500;
   text-decoration: none;
@@ -172,7 +173,8 @@ const MenuLink = styled.a`
   cursor:pointer;
 
   &:hover {
-    color: #0f172a;
+    // color: #0f172a;
+    color:#2563eb;
     background: #f1f5f9;
   }
 `;
